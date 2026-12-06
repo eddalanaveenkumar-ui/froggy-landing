@@ -1,0 +1,12 @@
+# Somatium — app-ads.txt
+# Add AppLovin MAX and mediated network app-ads.txt lines here
+#
+# Format:
+#   <exchange-or-publisher-domain>, <publisher-id>, <relationship>, <certification-authority-id>
+#
+# Example (replace with your real values once your AppLovin MAX account is created):
+#   applovin.com, YOUR_PUBLISHER_ID, DIRECT, f08c47fec992a40
+#
+# AppLovin MAX and mediated networks:
+#   (paste the exact app-ads.txt lines from your AppLovin MAX account
+#    and from each mediated network once they are available)

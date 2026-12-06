@@ -1,1094 +1,437 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Somatium | Froggy Summit</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-dark: #191342;
-      --bg-darker: #0f0b2b;
-      --cyan: #66e2fb;
-      --yellow: #ffd115;
-      --green: #4ade80;
-      --pink: #ff7ae0;
-      --purple: #a855f7;
-      --panel: #2b2266;
-      --stroke: #161038;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      overflow-x: hidden;
-      background: var(--bg-darker);
-      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
-      color: #fff;
-    }
-
-    h1, h2, h3, .game-font {
-      font-family: 'Fredoka One', system-ui, sans-serif;
-      letter-spacing: 1px;
-    }
-
-    /* Fullscreen Color-Lights & Aurora Canvas */
-    #lightsCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -3;
-      pointer-events: none;
-    }
-
-    /* Subtle Ambient Backdrop Orbs */
-    .aurora-layer {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    .light-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(110px);
-      opacity: 0.14;
-      animation: orbDrift 18s ease-in-out infinite alternate;
-    }
-    .orb-1 { width: 42vw; height: 42vw; max-width: 520px; max-height: 520px; background: radial-gradient(circle, #66e2fb, transparent 70%); top: -12%; left: -8%; animation-duration: 18s; }
-    .orb-2 { width: 44vw; height: 44vw; max-width: 560px; max-height: 560px; background: radial-gradient(circle, #a855f7, transparent 70%); bottom: -12%; right: -10%; animation-duration: 22s; animation-delay: -6s; }
-
-    @keyframes orbDrift {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(24px, -18px) scale(1.06); }
-    }
-
-    /* Game Panels & Crisp Rims */
-    .game-panel {
-      background: rgba(25, 19, 66, 0.88);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 4px solid var(--stroke);
-      border-radius: 22px;
-      box-shadow: 0 8px 0 var(--stroke), 0 12px 28px rgba(0, 0, 0, 0.35);
-    }
-
-    .neon-rim-cyan { box-shadow: 0 8px 0 var(--stroke), 0 0 16px rgba(102, 226, 251, 0.18); }
-    .neon-rim-pink { box-shadow: 0 8px 0 var(--stroke), 0 0 16px rgba(255, 122, 224, 0.18); }
-    .neon-rim-gold { box-shadow: 0 8px 0 var(--stroke), 0 0 16px rgba(255, 209, 21, 0.18); }
-    .neon-rim-green { box-shadow: 0 8px 0 var(--stroke), 0 0 16px rgba(74, 222, 128, 0.18); }
-
-    .btn-primary {
-      background: linear-gradient(180deg, #80ed99, #4ade80);
-      border: 4px solid var(--stroke);
-      border-radius: 16px;
-      box-shadow: 0 8px 0 var(--stroke), 0 10px 22px rgba(74, 222, 128, 0.25);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
-    }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      filter: brightness(1.05);
-      box-shadow: 0 10px 0 var(--stroke), 0 14px 28px rgba(74, 222, 128, 0.35);
-    }
-    .btn-primary:active {
-      transform: translateY(6px);
-      box-shadow: 0 2px 0 var(--stroke);
-    }
-
-    .text-stroke {
-      -webkit-text-stroke: 2px var(--stroke);
-      paint-order: stroke fill;
-    }
-    .text-stroke-lg {
-      -webkit-text-stroke: 5px var(--stroke);
-      paint-order: stroke fill;
-    }
-    .glow-gold { text-shadow: 0 4px 18px rgba(255, 209, 21, 0.25); }
-    .glow-cyan { text-shadow: 0 4px 16px rgba(102, 226, 251, 0.28); }
-
-    /* Height Meter (Scroll Progress) */
-    .height-meter-container {
-      position: fixed;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      pointer-events: none;
-    }
-    .height-meter {
-      width: 10px;
-      height: 40vh;
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
-      position: relative;
-      border: 2.5px solid var(--stroke);
-      overflow: hidden;
-      box-shadow: 0 0 18px rgba(102, 226, 251, 0.25);
-    }
-    .height-meter-fill {
-      position: absolute;
-      bottom: 0;
-      width: 100%;
-      height: 0%;
-      background: linear-gradient(180deg, #ff7ae0, #ffd115, #66e2fb, #4ade80);
-      border-radius: 999px;
-      box-shadow: 0 0 14px #66e2fb;
-    }
-    .height-text {
-      font-family: 'Fredoka One', sans-serif;
-      color: var(--cyan);
-      font-size: 1rem;
-      margin-bottom: 8px;
-      text-shadow: 0 2px 0 var(--stroke), 0 0 12px rgba(102, 226, 251, 0.7);
-    }
-
-    .jump-path {
-      stroke: var(--cyan);
-      stroke-width: 4;
-      stroke-dasharray: 10 10;
-      fill: none;
-      opacity: 0.7;
-      filter: drop-shadow(0 0 8px #66e2fb);
-    }
-
-    /* 3D Tilt */
-    .tilt-container { perspective: 1000px; }
-    .tilt-card {
-      transition: transform 0.12s ease-out;
-      transform-style: preserve-3d;
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0px) rotate(-0.6deg); }
-      50% { transform: translateY(-14px) rotate(0.8deg); }
-    }
-    .floating { animation: float 4.2s ease-in-out infinite; }
-
-    /* Horizontal Scroll Container */
-    .portfolio-container {
-      display: flex;
-      flex-wrap: nowrap;
-      width: max-content;
-      min-height: 100vh;
-      align-items: center;
-    }
-    .portfolio-panel {
-      width: 100vw;
-      flex-shrink: 0;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    /* Flip Cards */
-    .flip-card {
-      background: transparent;
-      perspective: 1000px;
-      cursor: pointer;
-    }
-    .flip-card-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      text-align: center;
-      transition: transform 0.6s cubic-bezier(.22, 1, .36, 1);
-      transform-style: preserve-3d;
-    }
-    .flip-card:hover .flip-card-inner,
-    .flip-card.flipped .flip-card-inner {
-      transform: rotateY(180deg);
-    }
-    .flip-card-front, .flip-card-back {
-      position: absolute;
-      inset: 0;
-      -webkit-backface-visibility: hidden;
-      backface-visibility: hidden;
-      border-radius: 22px;
-      border: 4px solid var(--stroke);
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-    .flip-card-back {
-      background: linear-gradient(160deg, #1b1548, #2b1d6e);
-      transform: rotateY(180deg);
-    }
-
-    /* Deep Dive Sticky-Split */
-    .deep-dive-text-container {
-      display: flex;
-      flex-direction: column;
-      gap: 1.75rem;
-      width: 100%;
-    }
-    .dd-text {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    /* Neon Pill Badges */
-    .glow-chip {
-      background: rgba(255, 255, 255, 0.08);
-      border: 2px solid rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      padding: 6px 14px;
-      font-weight: 900;
-      font-size: 0.82rem;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      backdrop-filter: blur(6px);
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .glow-chip:hover, .glow-chip.active {
-      transform: translateY(-2px);
-      border-color: var(--cyan);
-      box-shadow: 0 0 18px rgba(102, 226, 251, 0.5);
-    }
-
-    @media (max-width: 767px) {
-      .portfolio-container {
-        flex-direction: column;
-        width: 100%;
-        height: auto;
-      }
-      .portfolio-panel {
-        width: 100%;
-        min-height: auto;
-        padding: 36px 16px;
-      }
-      .height-meter-container { right: 6px; }
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Somatium | Casual Mobile &amp; Fire OS Game Studio</title>
+  <meta name="description" content="Somatium is an independent game studio making casual mobile and Fire OS games. Home of Froggy — a precision physics platformer with 100 levels across 20 biomes." />
+  <meta name="theme-color" content="#fbf3df" />
+  <link rel="canonical" href="https://somatium.cc.cd/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23fbf3df'/%3E%3Ccircle cx='11' cy='13' r='6' fill='%232fbf6b'/%3E%3Ccircle cx='21' cy='13' r='6' fill='%232fbf6b'/%3E%3Ccircle cx='11' cy='13' r='2.4' fill='%2313211a'/%3E%3Ccircle cx='21' cy='13' r='2.4' fill='%2313211a'/%3E%3Cellipse cx='16' cy='21' rx='10' ry='7.5' fill='%232fbf6b'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Gochi+Hand&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>document.documentElement.classList.add("js");</script>
+  <script src="script.js" defer></script>
 </head>
-<body class="antialiased relative">
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Subtle Ambient Backdrop -->
-  <canvas id="lightsCanvas" aria-hidden="true"></canvas>
-  <div class="aurora-layer" aria-hidden="true">
-    <div class="light-orb orb-1"></div>
-    <div class="light-orb orb-2"></div>
-  </div>
-
-  <!-- Height Meter -->
-  <div class="height-meter-container" aria-hidden="true">
-    <div class="height-text" id="height-text">0 m</div>
-    <div class="height-meter">
-      <div class="height-meter-fill" id="height-fill"></div>
-    </div>
-  </div>
-
-  <!-- HERO SECTION -->
-  <section class="min-h-screen flex flex-col items-center justify-center relative px-4 py-16 z-10">
-    <div class="text-center z-10 max-w-4xl mx-auto" id="hero-content">
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-cyan-300/40 text-cyan-300 text-xs md:text-sm tracking-widest game-font mb-4 shadow-[0_0_20px_rgba(102,226,251,0.35)]">
-        ✦ SOMATIUM STUDIOS ✦
-      </div>
-
-      <h1 class="text-6xl sm:text-7xl md:text-9xl font-black text-[#ffd115] text-stroke-lg glow-gold mb-6 game-font leading-none">
-        FROGGY<br><span class="text-[#80ed99]">SUMMIT</span>
-      </h1>
-
-      <!-- Live Animated Menu Preview Card (replaces placeholder) -->
-      <div class="mt-6 mb-8 flex flex-col items-center floating">
-        <div class="w-64 sm:w-72 game-panel neon-rim-cyan p-2.5">
-          <canvas id="menuCanvas" width="280" height="360" class="w-full h-auto rounded-2xl border-2 border-[#161038] block"></canvas>
-          <div class="grid grid-cols-3 gap-1.5 mt-2">
-            <button type="button" id="heroFrogBtn" class="bg-white/10 hover:bg-white/20 rounded-xl py-1.5 px-2 text-xs font-black border border-white/15 transition">
-              <span class="block text-[10px] text-cyan-300 uppercase">Frog</span>
-              <span id="heroFrogName" class="text-white truncate block">Greeny</span>
-            </button>
-            <button type="button" id="heroHatBtn" class="bg-white/10 hover:bg-white/20 rounded-xl py-1.5 px-2 text-xs font-black border border-white/15 transition">
-              <span class="block text-[10px] text-pink-300 uppercase">Hat</span>
-              <span id="heroHatName" class="text-white truncate block">Crown</span>
-            </button>
-            <button type="button" id="heroSuitBtn" class="bg-white/10 hover:bg-white/20 rounded-xl py-1.5 px-2 text-xs font-black border border-white/15 transition">
-              <span class="block text-[10px] text-yellow-300 uppercase">Suit</span>
-              <span id="heroSuitName" class="text-white truncate block">Fire</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-center gap-4">
-        <a href="https://froggy.somatium.cc.cd" class="btn-primary inline-flex items-center gap-3 px-10 py-4 text-2xl md:text-3xl text-[#161038] font-black uppercase tracking-wider">
-          <span>▶ Play Now</span>
-        </a>
-      </div>
-
-      <!-- Compact Original Data Strip -->
-      <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 mt-10 max-w-3xl mx-auto" id="stats-strip">
-        <div class="game-panel neon-rim-gold p-3 text-center">
-          <div class="text-2xl md:text-3xl font-black text-[#ffd115] game-font count-up" data-target="100">0</div>
-          <div class="text-[11px] text-cyan-200 font-black uppercase">Levels</div>
-        </div>
-        <div class="game-panel neon-rim-cyan p-3 text-center">
-          <div class="text-2xl md:text-3xl font-black text-[#66e2fb] game-font count-up" data-target="20">0</div>
-          <div class="text-[11px] text-cyan-200 font-black uppercase">Worlds</div>
-        </div>
-        <div class="game-panel neon-rim-green p-3 text-center">
-          <div class="text-2xl md:text-3xl font-black text-[#4ade80] game-font count-up" data-target="16">0</div>
-          <div class="text-[11px] text-cyan-200 font-black uppercase">Frogs</div>
-        </div>
-        <div class="game-panel neon-rim-pink p-3 text-center">
-          <div class="text-2xl md:text-3xl font-black text-[#ff7ae0] game-font count-up" data-target="15">0</div>
-          <div class="text-[11px] text-cyan-200 font-black uppercase">Hats</div>
-        </div>
-        <div class="game-panel neon-rim-gold p-3 text-center">
-          <div class="text-2xl md:text-3xl font-black text-[#ffd115] game-font count-up" data-target="9">0</div>
-          <div class="text-[11px] text-cyan-200 font-black uppercase">Suits</div>
-        </div>
-        <div class="game-panel neon-rim-cyan p-3 text-center">
-          <div class="text-2xl md:text-3xl font-black text-[#66e2fb] game-font count-up" data-target="8">0</div>
-          <div class="text-[11px] text-cyan-200 font-black uppercase">Hazards</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Drawing SVG Jump Line -->
-    <svg class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-lg h-48 pointer-events-none z-0" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <path id="hero-path" class="jump-path" d="M 50 0 C 80 25, 88 65, 50 100" />
-    </svg>
-  </section>
-
-  <!-- STICKY-SPLIT DEEP DIVE (The Climb - Live Gameplay Canvas + 1/2/3 Cards) -->
-  <section class="min-h-screen w-full relative flex items-center justify-center py-16" id="deep-dive">
-    <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-2 gap-10 items-start px-4">
-
-      <!-- Live Gameplay Canvas (3D Tilt, Sticky) -->
-      <div class="flex justify-center tilt-container md:sticky md:top-20">
-        <div class="game-panel neon-rim-pink p-2.5 tilt-card w-64 md:w-80">
-          <canvas id="playCanvas" width="300" height="440" class="w-full h-auto rounded-2xl border-2 border-[#161038] block"></canvas>
-        </div>
-      </div>
-
-      <!-- Minimal Punchy Stages -->
-      <div class="deep-dive-text-container">
-        <div class="dd-text" id="dd-1">
-          <div class="text-xs font-black uppercase tracking-widest text-cyan-300 mb-2">01 · Precision Physics</div>
-          <h3 class="text-4xl md:text-5xl text-[#ffd115] text-stroke glow-gold mb-4 game-font">Charge. Aim. Stick.</h3>
-          <div class="flex flex-wrap gap-2.5">
-            <span class="glow-chip border-cyan-300/50 text-cyan-200">🎯 Live Arc</span>
-            <span class="glow-chip border-green-400/50 text-green-300">🔥 Perfect xCombo</span>
-            <span class="glow-chip border-blue-400/50 text-blue-200">⚑ Checkpoints</span>
-            <span class="glow-chip border-pink-400/50 text-pink-200">❄️ 8 Hazards</span>
-          </div>
-        </div>
-
-        <div class="dd-text" id="dd-2">
-          <div class="text-xs font-black uppercase tracking-widest text-pink-300 mb-2">02 · Gear &amp; Trails</div>
-          <h3 class="text-4xl md:text-5xl text-[#ff7ae0] text-stroke mb-4 game-font">Unlock &amp; Glow</h3>
-          <div class="grid grid-cols-2 gap-3 max-w-sm">
-            <div class="game-panel p-3 text-center"><span class="text-2xl">🪙</span><div class="font-black text-yellow-300 text-sm mt-1">15 Hats · 9 Suits</div></div>
-            <div class="game-panel p-3 text-center"><span class="text-2xl">💎</span><div class="font-black text-cyan-300 text-sm mt-1">16 Frog Skins</div></div>
-            <div class="game-panel p-3 text-center"><span class="text-2xl">⬆️</span><div class="font-black text-green-300 text-sm mt-1">6 Jump Tiers (+42%)</div></div>
-            <div class="game-panel p-3 text-center"><span class="text-2xl">☄️</span><div class="font-black text-pink-300 text-sm mt-1">Elemental Trails</div></div>
-          </div>
-        </div>
-
-        <div class="dd-text" id="dd-3">
-          <div class="text-xs font-black uppercase tracking-widest text-green-300 mb-2">03 · Local Telemetry</div>
-          <h3 class="text-4xl md:text-5xl text-[#4ade80] text-stroke mb-4 game-font">Live Save Progress</h3>
-          <div class="game-panel neon-rim-green p-4 max-w-md" id="liveSaveCard"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- HORIZONTAL PORTFOLIO & 20 WORLDS -->
-  <section class="relative" id="portfolio">
-    <div class="portfolio-container">
-
-      <!-- Panel 1: Somatium Universe Intro -->
-      <div class="portfolio-panel">
-        <div class="text-center max-w-2xl">
-          <div class="text-cyan-300 font-black tracking-widest text-sm uppercase mb-3 glow-cyan">20 Worlds · 100 Levels</div>
-          <h2 class="text-5xl md:text-8xl text-white text-stroke-lg mb-6 game-font">THE SOMATIUM<br><span class="text-[#66e2fb]">UNIVERSE</span></h2>
-          <div class="flex justify-center gap-3 flex-wrap">
-            <span class="glow-chip border-yellow-400/50 text-yellow-300">🌼 Lv 1–5 Meadow</span>
-            <span class="glow-chip border-cyan-300/50 text-cyan-200">❄️ Frozen Falls</span>
-            <span class="glow-chip border-pink-400/50 text-pink-200">🍭 Candy Clouds</span>
-            <span class="glow-chip border-purple-400/50 text-purple-200">🐸 Lv 96–100 Summit</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Panel 2: Interactive 20 Worlds Matrix -->
-      <div class="portfolio-panel">
-        <div class="game-panel neon-rim-cyan p-5 max-w-4xl w-full">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h3 class="text-2xl md:text-3xl text-[#ffd115] game-font text-stroke">20 Biomes</h3>
-            <div class="flex flex-wrap gap-1.5" id="biomeFilters">
-              <button class="glow-chip active text-xs py-1 px-3" data-f="all" type="button">All</button>
-              <button class="glow-chip text-xs py-1 px-3" data-f="i" type="button">❄️ Ice</button>
-              <button class="glow-chip text-xs py-1 px-3" data-f="s" type="button">🍄 Spring</button>
-              <button class="glow-chip text-xs py-1 px-3" data-f="m" type="button">🟠 Moving</button>
-              <button class="glow-chip text-xs py-1 px-3" data-f="f" type="button">🦇 Flyers</button>
-              <button class="glow-chip text-xs py-1 px-3" data-f="w" type="button">⚡ Wind</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5" id="worldsMatrix"></div>
-        </div>
-      </div>
-
-      <!-- Panel 3: Shop Arsenal Data -->
-      <div class="portfolio-panel">
-        <div class="game-panel neon-rim-pink p-5 max-w-4xl w-full">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h3 class="text-2xl md:text-3xl text-[#ff7ae0] game-font text-stroke">Shop Arsenal</h3>
-            <div class="flex flex-wrap gap-1.5" id="shopTabs">
-              <button class="glow-chip active text-xs py-1 px-3" data-s="frogs" type="button">🐸 16 Frogs</button>
-              <button class="glow-chip text-xs py-1 px-3" data-s="hats" type="button">👑 15 Hats</button>
-              <button class="glow-chip text-xs py-1 px-3" data-s="suits" type="button">🔥 9 Suits</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="shopShowcase"></div>
-        </div>
-      </div>
-
-      <!-- Panel 4: Somatium Upcoming Lineup (from template) -->
-      <div class="portfolio-panel">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-5xl w-full">
-          <div class="game-panel neon-rim-green p-5 text-center">
-            <div class="h-32 rounded-xl bg-gradient-to-br from-[#312a72] to-[#4ade80]/40 border-2 border-[#161038] flex items-center justify-center text-5xl mb-3">🐸</div>
-            <h3 class="text-2xl text-white game-font">Froggy Summit</h3>
-            <div class="text-xs font-black text-green-300 mt-1">100 LEVELS · LIVE</div>
-          </div>
-          <div class="game-panel neon-rim-cyan p-5 text-center opacity-85">
-            <div class="h-32 rounded-xl bg-gradient-to-br from-[#191342] to-[#66e2fb]/35 border-2 border-[#161038] flex items-center justify-center text-5xl mb-3">⚡</div>
-            <h3 class="text-2xl text-[#66e2fb] game-font">Neon Spire</h3>
-            <div class="text-xs font-black text-cyan-200 mt-1">SCI-FI JUMPER · SOON</div>
-          </div>
-          <div class="game-panel neon-rim-pink p-5 text-center opacity-85">
-            <div class="h-32 rounded-xl bg-gradient-to-br from-[#2b1b6e] to-[#ff7ae0]/35 border-2 border-[#161038] flex items-center justify-center text-5xl mb-3">🐾</div>
-            <h3 class="text-2xl text-[#ff7ae0] game-font">Cosmic Paws</h3>
-            <div class="text-xs font-black text-pink-200 mt-1">PUZZLE · SOON</div>
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- 6 RANKS (Flip Cards - Real Game Ranks) -->
-  <section class="min-h-screen flex flex-col items-center justify-center px-4 py-20 relative z-10">
-    <div class="text-center mb-12 reveal-text">
-      <h2 class="text-4xl md:text-6xl text-[#ffd115] text-stroke glow-gold mb-2 game-font">6 SUMMIT RANKS</h2>
-      <p class="text-sm md:text-base text-cyan-200 font-black uppercase tracking-widest">Hover or Tap to Flip</p>
-    </div>
-
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 max-w-6xl w-full" id="ranksGrid"></div>
-  </section>
-
-  <!-- FOOTER CTA -->
-  <section class="min-h-[70vh] flex flex-col items-center justify-center px-4 py-16 relative border-t-4 border-[#161038] bg-[#130e35]/80 backdrop-blur-md">
-    <div class="text-center reveal-text">
-      <h2 class="text-5xl md:text-8xl text-white text-stroke-lg glow-cyan mb-8 game-font">READY TO JUMP?</h2>
-      <a href="https://froggy.somatium.cc.cd" class="btn-primary inline-block px-12 md:px-16 py-5 text-2xl md:text-4xl text-[#161038] font-black uppercase tracking-wider">
-        Play Level 0
+  <!-- ================= Header ================= -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Somatium home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" focusable="false">
+            <circle cx="11" cy="12" r="6" fill="#fffdf6" />
+            <circle cx="21" cy="12" r="6" fill="#fffdf6" />
+            <circle cx="11" cy="12" r="2.4" fill="#13211a" />
+            <circle cx="21" cy="12" r="2.4" fill="#13211a" />
+            <ellipse cx="16" cy="21" rx="10" ry="7.5" fill="#fffdf6" />
+            <path d="M11 22c1.6 1.4 3.2 2 5 2s3.4-.6 5-2" fill="none" stroke="#13211a" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span>Somatium</span>
       </a>
 
-      <div class="mt-14 text-gray-300 text-sm font-bold flex flex-col items-center gap-2">
-        <div class="text-cyan-300 text-lg game-font glow-cyan">froggy.somatium.cc.cd</div>
-        <div class="text-xs text-gray-400">Somatium Studios · Froggy Summit</div>
+      <nav class="site-nav" id="siteNav" aria-label="Primary">
+        <a href="#games">Games</a>
+        <a href="#froggy">Froggy</a>
+        <a href="#studio">Studio</a>
+        <a href="/privacy-policy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a class="btn btn-primary nav-cta" href="#froggy">Play Froggy</a>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="siteNav">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================= Hero ================= -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow" data-reveal>Independent game studio · est. 2026</p>
+          <h1 data-reveal style="--d:60ms">
+            We make <span class="hl">casual games</span> for mobile &amp; <span class="hl hl--green">Fire&nbsp;OS</span>.
+          </h1>
+          <p class="lede" data-reveal style="--d:120ms">
+            Somatium is a small studio crafting pick-up-and-play games for Android, the Amazon
+            Appstore and Amazon Fire OS. Our first release, Froggy, is a precision physics
+            platformer set across 20 bright biomes.
+          </p>
+          <div class="hero-actions" data-reveal style="--d:180ms">
+            <a class="btn btn-primary" href="#froggy">Meet Froggy</a>
+            <a class="btn btn-ghost" href="#studio">About the studio</a>
+          </div>
+          <ul class="hero-facts" data-reveal style="--d:240ms">
+            <li><span>100</span> levels</li>
+            <li><span>20</span> biomes</li>
+            <li><span>16</span> frogs</li>
+            <li><span>6</span> ranks</li>
+          </ul>
+        </div>
+
+        <div class="hero-art" data-reveal style="--d:200ms">
+          <div class="scene-card">
+            <svg viewBox="0 0 520 400" role="img" aria-label="Illustration of Froggy leaping across platforms toward the summit flag">
+              <!-- sun -->
+              <g stroke="#13211a" stroke-width="3" stroke-linecap="round">
+                <line x1="436" y1="12" x2="436" y2="28" />
+                <line x1="474" y1="28" x2="462" y2="40" />
+                <line x1="484" y1="58" x2="468" y2="58" />
+                <line x1="398" y1="28" x2="410" y2="40" />
+              </g>
+              <circle cx="436" cy="56" r="28" fill="#ffc733" stroke="#13211a" stroke-width="3.5" />
+
+              <!-- rainbow -->
+              <g fill="none" stroke-width="7" stroke-linecap="round">
+                <path d="M40 150 a110 110 0 0 1 220 0" stroke="#ff6b5e" />
+                <path d="M56 150 a94 94 0 0 1 188 0" stroke="#ffc733" />
+                <path d="M72 150 a78 78 0 0 1 156 0" stroke="#2fbf6b" />
+              </g>
+
+              <!-- hills -->
+              <path d="M0 400 V316 q80 -46 168 -8 q92 34 178 4 q96 -32 174 6 V400 Z" fill="#c9edc0" stroke="#13211a" stroke-width="3.5" />
+
+              <!-- platforms -->
+              <g stroke="#13211a" stroke-width="3.5">
+                <rect x="34" y="300" width="126" height="26" rx="10" fill="#2fbf6b" />
+                <rect x="212" y="248" width="132" height="26" rx="10" fill="#ffc733" />
+                <rect x="392" y="194" width="112" height="26" rx="10" fill="#9b6bf0" />
+              </g>
+
+              <!-- summit flag -->
+              <g stroke-linecap="round">
+                <line x1="446" y1="194" x2="446" y2="146" stroke="#13211a" stroke-width="4" />
+                <path d="M446 146 h46 l-11 13 11 13 h-46 z" fill="#ff6b5e" stroke="#13211a" stroke-width="3.5" stroke-linejoin="round" />
+              </g>
+
+              <!-- jump arc -->
+              <path d="M100 288 C 160 196, 268 188, 404 184" fill="none" stroke="#13211a" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" />
+
+              <!-- coins -->
+              <g fill="#ffc733" stroke="#13211a" stroke-width="3">
+                <circle cx="182" cy="196" r="11" />
+                <circle cx="252" cy="156" r="11" />
+                <circle cx="322" cy="196" r="11" />
+              </g>
+
+              <!-- frog -->
+              <g transform="translate(96,272)">
+                <ellipse cx="-26" cy="24" rx="12" ry="6" fill="#1c8a4c" stroke="#13211a" stroke-width="3" />
+                <ellipse cx="0" cy="0" rx="30" ry="22" fill="#2fbf6b" stroke="#13211a" stroke-width="3.5" />
+                <circle cx="15" cy="-20" r="12" fill="#2fbf6b" stroke="#13211a" stroke-width="3.5" />
+                <circle cx="18" cy="-21" r="4" fill="#13211a" />
+                <circle cx="19.5" cy="-22.5" r="1.4" fill="#fffdf6" />
+                <path d="M8 3 q10 9 22 1" fill="none" stroke="#13211a" stroke-width="3" stroke-linecap="round" />
+                <path d="M-22 12 q-10 4 -12 14" fill="none" stroke="#13211a" stroke-width="3.5" stroke-linecap="round" />
+              </g>
+
+              <!-- sparkles -->
+              <g fill="#fffdf6" stroke="#13211a" stroke-width="3" stroke-linejoin="round">
+                <path transform="translate(330,84)" d="M0 -16 L4.5 -4.5 L16 0 L4.5 4.5 L0 16 L-4.5 4.5 L-16 0 L-4.5 -4.5 Z" />
+                <path transform="translate(382,120) scale(0.7)" d="M0 -16 L4.5 -4.5 L16 0 L4.5 4.5 L0 16 L-4.5 4.5 L-16 0 L-4.5 -4.5 Z" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="spin-badge" aria-hidden="true"><span>Somatium · Play · Repeat ·</span></div>
+          <div class="float-tag tag-1" style="--r:-4deg">100 levels!</div>
+          <div class="float-tag tag-2" style="--r:3deg">20 biomes</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Marquee ================= -->
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Android</span><span>Amazon Appstore</span><span>Fire OS</span><span>Web Preview</span>
+        <span>AppLovin MAX</span><span>COPPA Aware</span><span>Privacy Policy</span><span>Terms of Service</span>
+        <span>Android</span><span>Amazon Appstore</span><span>Fire OS</span><span>Web Preview</span>
+        <span>AppLovin MAX</span><span>COPPA Aware</span><span>Privacy Policy</span><span>Terms of Service</span>
       </div>
     </div>
-  </section>
 
-  <script>
-    // Original Game Data from index.html
-    const THEMES = [
-      ['Meadow Hop', [70, 150, 235], [170, 220, 255], '#7bd389', '#6b4f3a', '', '🌼'],
-      ['Frozen Falls', [90, 160, 230], [200, 235, 255], '#e0fbff', '#7fd6ee', 'i', '❄️'],
-      ['Mushroom Marsh', [90, 60, 160], [200, 150, 220], '#ff9ebb', '#8b3a62', 's', '🍄'],
-      ['Crumble Canyon', [200, 110, 60], [255, 200, 130], '#e8b36b', '#8a5a2a', 'c', '🌵'],
-      ['Bat Cave', [30, 25, 60], [80, 60, 120], '#8b7bb8', '#3a2f5a', 'f', '🦇'],
-      ['Ghost Garden', [40, 60, 90], [120, 150, 190], '#b6e3d4', '#4a6a6a', 'b', '👻'],
-      ['Moon Meadow', [20, 20, 70], [90, 80, 170], '#d9d6ff', '#6a62b3', 'l', '🌙'],
-      ['Dragon Lair', [110, 20, 20], [230, 100, 40], '#ff8a4c', '#5a1f12', 'f', '🐉'],
-      ['Candy Clouds', [255, 150, 200], [255, 220, 240], '#ffd1e8', '#e86aa8', 'ms', '🍭'],
-      ['Thunder Ridge', [40, 50, 90], [100, 120, 170], '#9fb4d6', '#3b4a6b', 'wf', '⚡'],
-      ['Crystal Caverns', [20, 70, 90], [80, 170, 190], '#9ff3ff', '#2b7a92', 'ci', '💎'],
-      ['Pirate Cove', [30, 110, 150], [150, 220, 230], '#d9b26f', '#6a4524', 'mf', '⚓'],
-      ['Enchanted Forest', [20, 80, 60], [110, 190, 130], '#8fe08f', '#3b5a2b', 'bs', '🧚'],
-      ['Cosmic Rift', [10, 10, 40], [70, 40, 120], '#c4b5fd', '#4c3a8f', 'lw', '🪐'],
-      ['Lava Peaks', [90, 15, 10], [220, 80, 30], '#ffb347', '#4a1a10', 'cf', '🌋'],
-      ['Sky Temple', [110, 170, 255], [240, 230, 200], '#fff0c4', '#c9a74a', 'mb', '🏺'],
-      ['Frost Kingdom', [60, 100, 180], [200, 225, 255], '#f0fcff', '#6aa9d6', 'iw', '👑'],
-      ['Shadow Realm', [15, 10, 25], [60, 30, 80], '#a78bfa', '#2a1a4a', 'bf', '🌑'],
-      ['Storm Citadel', [30, 30, 60], [90, 90, 140], '#c0c9e8', '#3a3f66', 'mwf', '🏰'],
-      ['Froggy Summit', [60, 20, 110], [255, 170, 80], '#ffe066', '#7a3b8f', 'cbmlwf', '🐸']
-    ];
+    <!-- ================= Featured game ================= -->
+    <section class="section" id="froggy">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="eyebrow">Featured game</p>
+          <h2>Froggy</h2>
+          <p class="lede">
+            A precision physics platformer. Charge your jump, aim the arc and stick the landing
+            across 100 levels and 20 hand-built biomes — from Meadow Hop to the Froggy Summit.
+          </p>
+        </div>
 
-    const FROGS = [
-      ['Greeny', '#4ade80', 0], ['Sunny', '#facc15', 18], ['Blueberry', '#60a5fa', 30], ['Mint', '#6ee7b7', 36],
-      ['Blossom', '#f472b6', 48], ['Cherry', '#f43f5e', 60], ['Shadow', '#a78bfa', 72], ['Lavender', '#c4b5fd', 84],
-      ['Ember', '#fb923c', 96], ['Frostbite', '#67e8f9', 120], ['Lava', '#ef4444', 132], ['Ocean', '#0ea5e9', 150],
-      ['Golden', '#ffd23f', 180], ['Galaxy', '#6366f1', 210], ['Rainbow', 'rainbow', 270], ['Diamond', '#a5f3fc', 360]
-    ];
-
-    const HATS = [
-      ['None', '🐸', 0], ['Crown', '👑', 900], ['Cap', '🧢', 360], ['Top Hat', '🎩', 720],
-      ['Grad Cap', '🎓', 540], ['Sun Hat', '👒', 480], ['Helmet', '⛑️', 420], ['Shades', '🕶️', 600],
-      ['Headphones', '🎧', 660], ['Bow', '🎀', 360], ['Goggles', '🥽', 780], ['Cowboy', '🤠', 600],
-      ['Wizard', '🧙', 960], ['Party', '🎉', 420], ['Halo', '😇', 1200]
-    ];
-
-    const SUITS = [
-      ['No Suit', null, 0], ['Fire', '#ff6a1a', 2400], ['Water', '#38bdf8', 2400],
-      ['Ice', '#c4f1ff', 2700], ['Thunder', '#fde047', 3000], ['Nature', '#4ade80', 2700],
-      ['Shadow', '#7038b8', 3600], ['Cosmic', '#6366f1', 4200], ['Gold', '#ffd23f', 5400]
-    ];
-
-    const RANKS = [
-      ['Tadpole', '🥚', 'Lv 0–19', '#4ade80', 'Start the climb'],
-      ['Pond Hopper', '🌿', 'Lv 20–39', '#66e2fb', 'Spring & Ice'],
-      ['Lily Leaper', '🪷', 'Lv 40–59', '#ff7ae0', 'Clouds & Wind'],
-      ['Cliff Climber', '⛰️', 'Lv 60–79', '#a78bfa', 'Rifts & Lava'],
-      ['Summit Seeker', '🧭', 'Lv 80–99', '#38bdf8', 'Storm Citadel'],
-      ['Sky Legend', '👑', '100 / 100', '#ffd115', 'Summit Peak']
-    ];
-
-    const OB_MAP = { i: '❄️', s: '🍄', c: '🌵', b: '👻', f: '🦇', l: '🌙', w: '⚡', m: '🟠' };
-
-    // Populate 20 Biomes Matrix
-    const worldsMatrix = document.getElementById('worldsMatrix');
-    function renderBiomes(f = 'all') {
-      const items = THEMES.map((t, i) => ({ t, i })).filter(({ t }) => f === 'all' || t[5].includes(f));
-      worldsMatrix.innerHTML = items.map(({ t, i }) => {
-        const [name, c1, c2, , , flags, emoji] = t;
-        const icons = [...flags].map(ch => OB_MAP[ch]).join('') || '✨';
-        return `
-          <div class="rounded-xl p-2.5 border-2 border-[#161038] text-left transition hover:scale-105"
-               style="background:linear-gradient(135deg, rgba(${c1.join(',')},0.7), rgba(${c2.join(',')},0.35))">
-            <div class="flex items-center justify-between text-lg">
-              <span>${emoji}</span>
-              <span class="text-[10px] font-black bg-[#161038]/75 px-1.5 py-0.5 rounded-full text-cyan-200">${i * 5 + 1}–${i * 5 + 5}</span>
+        <div class="game-showcase">
+          <div class="game-media" data-reveal>
+            <!-- ============================================================
+                 Official trailer — hosted on Streamable.
+                 To self-host instead, replace the iframe with:
+                 <video controls preload="metadata" poster="/media/froggy-trailer-poster.jpg">
+                   <source src="/media/froggy-trailer.mp4" type="video/mp4" />
+                 </video>
+                 ============================================================ -->
+            <div class="trailer">
+              <div class="trailer-frame">
+                <iframe
+                  src="https://streamable.com/e/5b8ztp"
+                  title="Froggy Summit — official trailer"
+                  width="100%" height="100%"
+                  frameborder="0" scrolling="no"
+                  allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                  allowfullscreen
+                  loading="lazy"
+                  referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              </div>
+              <p class="trailer-caption"><span class="play-dot" aria-hidden="true"></span> Official trailer · Froggy Summit</p>
             </div>
-            <div class="font-black text-xs text-white truncate mt-1 drop-shadow">${name}</div>
-            <div class="text-[11px] mt-0.5">${icons}</div>
-          </div>
-        `;
-      }).join('');
-    }
-    renderBiomes();
-    document.getElementById('biomeFilters').addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-f]');
-      if (!b) return;
-      document.querySelectorAll('#biomeFilters button').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      renderBiomes(b.dataset.f);
-    });
 
-    // Populate Shop Arsenal
-    const shopShowcase = document.getElementById('shopShowcase');
-    function renderShop(tab = 'frogs') {
-      if (tab === 'frogs') {
-        shopShowcase.innerHTML = FROGS.slice(0, 12).map(([n, c, cost]) => `
-          <div class="flex items-center gap-2.5 bg-[#161038]/80 border-2 border-white/10 rounded-xl p-2">
-            <span class="w-7 h-7 rounded-full border-2 border-[#161038] shrink-0" style="background:${c === 'rainbow' ? 'linear-gradient(135deg,#f43f5e,#facc15,#4ade80,#60a5fa)' : c}"></span>
-            <div class="min-w-0">
-              <div class="text-xs font-black text-white truncate">${n}</div>
-              <div class="text-[11px] font-black text-cyan-300">${cost ? '💎 ' + cost : 'Free'}</div>
+            <!-- Screenshot gallery: swap each panel for a final capture and update the caption. -->
+            <div class="gallery">
+              <figure class="shot shot-1">
+                <div class="scene"><svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="20" rx="12" ry="8" fill="#fffdf6" opacity="0.3" /><circle cx="16" cy="14" r="6" fill="#fffdf6" opacity="0.45" /></svg></div>
+                <figcaption>Meadow Hop · 1–5</figcaption>
+              </figure>
+              <figure class="shot shot-2">
+                <div class="scene"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26V14l5-4 5 4v12z" fill="#fffdf6" opacity="0.45" /><path d="M18 26V10l6-5 6 5v16z" fill="#fffdf6" opacity="0.3" /></svg></div>
+                <figcaption>Frozen Falls · 6–10</figcaption>
+              </figure>
+              <figure class="shot shot-3">
+                <div class="scene"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4l6 10-6 14-6-14z" fill="#fffdf6" opacity="0.45" /><path d="M8 8l4 7-4 9-4-9z" fill="#fffdf6" opacity="0.3" /></svg></div>
+                <figcaption>Crystal Caverns · 51–55</figcaption>
+              </figure>
+              <figure class="shot shot-4">
+                <div class="scene"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26h24L16 8z" fill="#fffdf6" opacity="0.45" /><circle cx="16" cy="22" r="3" fill="#fffdf6" opacity="0.6" /></svg></div>
+                <figcaption>Froggy Summit · 96–100</figcaption>
+              </figure>
             </div>
           </div>
-        `).join('');
-      } else if (tab === 'hats') {
-        shopShowcase.innerHTML = HATS.slice(1, 13).map(([n, ic, cost]) => `
-          <div class="flex items-center gap-2.5 bg-[#161038]/80 border-2 border-white/10 rounded-xl p-2">
-            <span class="w-7 h-7 rounded-lg bg-white/10 grid place-items-center text-base shrink-0">${ic}</span>
-            <div class="min-w-0">
-              <div class="text-xs font-black text-white truncate">${n}</div>
-              <div class="text-[11px] font-black text-yellow-300">🪙 ${cost}</div>
-            </div>
-          </div>
-        `).join('');
-      } else {
-        shopShowcase.innerHTML = SUITS.slice(1).map(([n, c, cost]) => `
-          <div class="flex items-center gap-2.5 bg-[#161038]/80 border-2 border-white/10 rounded-xl p-2">
-            <span class="w-7 h-7 rounded-full border-2 border-white/30 grid place-items-center text-xs shrink-0" style="background:${c};box-shadow:0 0 12px ${c}">✦</span>
-            <div class="min-w-0">
-              <div class="text-xs font-black text-white truncate">${n}</div>
-              <div class="text-[11px] font-black text-yellow-300">🪙 ${cost}</div>
-            </div>
-          </div>
-        `).join('');
-      }
-    }
-    renderShop();
-    document.getElementById('shopTabs').addEventListener('click', (e) => {
-      const b = e.target.closest('button[data-s]');
-      if (!b) return;
-      document.querySelectorAll('#shopTabs button').forEach(x => x.classList.remove('active'));
-      b.classList.add('active');
-      renderShop(b.dataset.s);
-    });
 
-    // Populate 6 Real Ranks Flip Cards
-    document.getElementById('ranksGrid').innerHTML = RANKS.map(([name, icon, range, col, tag]) => `
-      <div class="flip-card h-56 rank-card" onclick="this.classList.toggle('flipped')">
-        <div class="flip-card-inner">
-          <div class="flip-card-front bg-[#271e63]/90" style="box-shadow:0 8px 0 #161038, 0 0 22px ${col}44">
-            <div class="text-5xl mb-3">${icon}</div>
-            <h3 class="text-xl game-font" style="color:${col}">${name}</h3>
-            <p class="text-xs text-cyan-200 font-black mt-1">${range}</p>
-          </div>
-          <div class="flip-card-back" style="box-shadow:0 8px 0 #161038, 0 0 24px ${col}66">
-            <h3 class="text-lg game-font mb-1" style="color:${col}">${name}</h3>
-            <p class="text-xs text-gray-200 font-bold">${tag}</p>
+          <div class="game-info" data-reveal style="--d:120ms">
+            <div class="game-info-head">
+              <div class="game-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" focusable="false">
+                  <circle cx="11" cy="12" r="6" fill="#fffdf6" />
+                  <circle cx="21" cy="12" r="6" fill="#fffdf6" />
+                  <circle cx="11" cy="12" r="2.4" fill="#13211a" />
+                  <circle cx="21" cy="12" r="2.4" fill="#13211a" />
+                  <ellipse cx="16" cy="21" rx="10" ry="7.5" fill="#fffdf6" />
+                  <path d="M11 22c1.6 1.4 3.2 2 5 2s3.4-.6 5-2" fill="none" stroke="#13211a" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h3>Charge. Aim. Stick.</h3>
+            </div>
+            <ul class="feature-list">
+              <li><strong>Precision physics</strong> — timed jumps, mid-air control and sticky landings.</li>
+              <li><strong>Gear &amp; trails</strong> — 16 frogs, 15 hats, 9 suits and elemental trails.</li>
+              <li><strong>Live save progress</strong> — pick up right where you left off, on any device.</li>
+              <li><strong>8 hazards &amp; checkpoints</strong> — fair, readable challenge in every level.</li>
+            </ul>
+
+            <div class="store-actions">
+              <!-- ============================================================
+                   REPLACE: paste your live Amazon Appstore link once the app
+                   is published, e.g. https://www.amazon.com/dp/B0XXXXXXXX
+                   ============================================================ -->
+              <a class="btn btn-store" href="https://www.amazon.com/dp/YOUR_ASIN">
+                <span class="store-badge">amazon appstore</span>
+                <span>Get it on Amazon Appstore</span>
+              </a>
+              <a class="btn btn-primary" href="https://froggy.somatium.cc.cd/" target="_blank" rel="noopener">
+                Play Web Preview
+              </a>
+            </div>
+
+            <p class="fine-print">
+              Free to play. Ads are served by AppLovin MAX and its mediation partners.
+              See our <a href="/privacy-policy">Privacy Policy</a> for details and opt-out instructions.
+            </p>
           </div>
         </div>
       </div>
-    `).join('');
+    </section>
 
-    // Live Local Save Data (Honest empty state when no data yet)
-    let saved = null;
-    try {
-      const raw = localStorage.getItem('froggySummitV3');
-      if (raw) {
-        const p = JSON.parse(raw);
-        if (p && typeof p === 'object' && Object.keys(p).length) saved = p;
-      }
-    } catch (e) {}
-    const cleared = saved ? Object.keys(saved.b || {}).length : 0;
-    const rankObj = RANKS[Math.min(5, Math.floor(cleared / 20))];
-    document.getElementById('liveSaveCard').innerHTML = `
-      <div class="flex items-center justify-between mb-2">
-        <span class="font-black text-sm text-green-300">${rankObj[1]} ${rankObj[0]}</span>
-        <span class="text-xs font-black text-cyan-200">${cleared} / 100 Cleared</span>
+    <!-- ================= Why Froggy ================= -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="eyebrow">Why Froggy</p>
+          <h2>Designed to feel effortless</h2>
+          <p class="lede">Every mechanic is tuned for short sessions, instant restarts and one more try.</p>
+        </div>
+
+        <div class="card-grid">
+          <article class="card" data-reveal>
+            <div class="card-icon ci-yellow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#13211a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z" /></svg>
+            </div>
+            <h3>Precision physics</h3>
+            <p>Charge, release and steer with predictable arcs. Checkpoints keep progress fair.</p>
+          </article>
+
+          <article class="card" data-reveal style="--d:90ms">
+            <div class="card-icon ci-sky" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#13211a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9z" /><path d="M3 9h18" /></svg>
+            </div>
+            <h3>Gear &amp; trails</h3>
+            <p>Unlock 16 frogs, 15 hats and 9 suits, then light up levels with elemental trails.</p>
+          </article>
+
+          <article class="card" data-reveal style="--d:180ms">
+            <div class="card-icon ci-coral" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#13211a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7z" /><path d="m9 12 2 2 4-4" /></svg>
+            </div>
+            <h3>Live save progress</h3>
+            <p>Your run, rank and unlocks follow you across sessions — no account required.</p>
+          </article>
+        </div>
       </div>
-      <div class="w-full bg-black/40 rounded-full h-3.5 border-2 border-[#161038] overflow-hidden mb-3">
-        <div class="h-full rounded-full bg-gradient-to-r from-[#4ade80] via-[#66e2fb] to-[#ffd115]" style="width:${Math.max(4, cleared)}%"></div>
+    </section>
+
+    <!-- ================= Games ================= -->
+    <section class="section" id="games">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="eyebrow">Our games</p>
+          <h2>Games by Somatium</h2>
+          <p class="lede">A small catalogue done properly — every title is finished, tested and live.</p>
+        </div>
+
+        <div class="games-grid">
+          <article class="game-card" data-reveal>
+            <div class="game-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 32 32" focusable="false">
+                <circle cx="11" cy="12" r="6" fill="#fffdf6" />
+                <circle cx="21" cy="12" r="6" fill="#fffdf6" />
+                <circle cx="11" cy="12" r="2.4" fill="#13211a" />
+                <circle cx="21" cy="12" r="2.4" fill="#13211a" />
+                <ellipse cx="16" cy="21" rx="10" ry="7.5" fill="#fffdf6" />
+                <path d="M11 22c1.6 1.4 3.2 2 5 2s3.4-.6 5-2" fill="none" stroke="#13211a" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </div>
+            <h3>Froggy</h3>
+            <p>Precision physics platformer across 20 biomes and 100 levels.</p>
+            <div class="game-card-meta">
+              <span>Android</span><span>Amazon Appstore</span><span>Fire OS</span><span>Web</span>
+            </div>
+            <a class="btn btn-ghost" href="#froggy">View showcase</a>
+          </article>
+        </div>
+
+        <p class="fine-print" style="margin-top:1.5rem;" data-reveal>
+          Somatium focuses on a small catalogue of polished, complete games.
+        </p>
       </div>
-      <div class="grid grid-cols-3 gap-2 text-center text-xs font-black">
-        <div class="bg-white/5 rounded-lg p-1.5 text-yellow-300">🪙 ${saved ? (saved.c || 0) : 0}</div>
-        <div class="bg-white/5 rounded-lg p-1.5 text-cyan-300">💎 ${saved ? (saved.g || 0) : 0}</div>
-        <div class="bg-white/5 rounded-lg p-1.5 text-pink-300">⬆️ Lv ${saved ? (saved.jl || 0) : 0}/6</div>
+    </section>
+
+    <!-- ================= Studio ================= -->
+    <section class="section section-alt" id="studio">
+      <div class="container studio-grid">
+        <div data-reveal>
+          <p class="eyebrow">The studio</p>
+          <h2>Built by players, for players</h2>
+          <p class="lede">
+            Somatium is an independent game studio focused on casual mobile and Fire OS games.
+            We care about smooth performance, offline-friendly play and respectful monetization
+            through advertising — never intrusive pop-ups or banner spam.
+          </p>
+          <p class="lede">
+            Every release is checked against the store requirements of the Amazon Appstore and
+            the ad-quality standards of our monetization partners.
+          </p>
+        </div>
+
+        <aside class="studio-card" data-reveal style="--d:120ms">
+          <h3>Developer &amp; support</h3>
+          <!-- ============================================================
+               REPLACE [INSERT_MY_DEVELOPER_EMAIL] everywhere on this site
+               with your developer support email. It must match the email
+               on your Amazon Developer Console and AppLovin MAX account.
+               ============================================================ -->
+          <p>Developer support: <span class="email">[INSERT_MY_DEVELOPER_EMAIL]</span></p>
+          <p>Publisher verification: Amazon Appstore &amp; AppLovin MAX.</p>
+          <a class="btn btn-ghost" href="/privacy-policy">Privacy Policy</a>
+          <a class="btn btn-ghost" href="/terms">Terms of Service</a>
+        </aside>
       </div>
-    `;
+    </section>
 
-    // 1. Subtle Ambient Particle Canvas
-    const lcv = document.getElementById('lightsCanvas');
-    const lctx = lcv.getContext('2d');
-    let LW = 0, LH = 0;
-    const lightMotes = Array.from({ length: 20 }, (_, i) => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: 1.5 + (i % 3) * 0.9,
-      vx: (Math.random() - 0.5) * 0.012,
-      vy: -0.006 - Math.random() * 0.012,
-      ph: i * 0.8,
-      col: ['#66e2fb', '#ffd115', '#4ade80', '#a855f7'][i % 4]
-    }));
+    <!-- ================= CTA ================= -->
+    <section class="section">
+      <div class="container">
+        <div class="cta-band" data-reveal>
+          <p class="eyebrow" style="color:#08240f;">Ready when you are</p>
+          <h2>Jump into the Summit</h2>
+          <p>Play the web preview instantly, or grab Froggy from the Amazon Appstore.</p>
+          <div class="hero-actions">
+            <a class="btn btn-sun" href="https://froggy.somatium.cc.cd/" target="_blank" rel="noopener">Play Web Preview</a>
+            <a class="btn btn-ghost" href="https://www.amazon.com/dp/YOUR_ASIN">Get it on Amazon Appstore</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-    function resizeLights() {
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      LW = window.innerWidth;
-      LH = window.innerHeight;
-      lcv.width = Math.floor(LW * dpr);
-      lcv.height = Math.floor(LH * dpr);
-      lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resizeLights);
-    resizeLights();
+  <!-- ================= Footer ================= -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/" aria-label="Somatium home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" focusable="false">
+              <circle cx="11" cy="12" r="6" fill="#fbf3df" />
+              <circle cx="21" cy="12" r="6" fill="#fbf3df" />
+              <circle cx="11" cy="12" r="2.4" fill="#13211a" />
+              <circle cx="21" cy="12" r="2.4" fill="#13211a" />
+              <ellipse cx="16" cy="21" rx="10" ry="7.5" fill="#fbf3df" />
+              <path d="M11 22c1.6 1.4 3.2 2 5 2s3.4-.6 5-2" fill="none" stroke="#13211a" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </span>
+          <span>Somatium</span>
+        </a>
+        <p>Casual mobile &amp; Fire OS games, crafted with care.</p>
+      </div>
 
-    // 2. Hero Live Menu Canvas
-    const mcv = document.getElementById('menuCanvas');
-    const mctx = mcv.getContext('2d');
-    let frogIdx = 0, hatIdx = 1, suitIdx = 1;
-    const heroFrogName = document.getElementById('heroFrogName');
-    const heroHatName = document.getElementById('heroHatName');
-    const heroSuitName = document.getElementById('heroSuitName');
-    function syncHeroGear() {
-      heroFrogName.textContent = FROGS[frogIdx][0];
-      heroHatName.textContent = HATS[hatIdx][0];
-      heroSuitName.textContent = SUITS[suitIdx][0];
-    }
-    syncHeroGear();
-    document.getElementById('heroFrogBtn').addEventListener('click', () => { frogIdx = (frogIdx + 1) % FROGS.length; syncHeroGear(); });
-    document.getElementById('heroHatBtn').addEventListener('click', () => { hatIdx = (hatIdx + 1) % HATS.length; syncHeroGear(); });
-    document.getElementById('heroSuitBtn').addEventListener('click', () => { suitIdx = (suitIdx + 1) % SUITS.length; syncHeroGear(); });
+      <div class="footer-col">
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="#games">Games</a></li>
+          <li><a href="#froggy">Froggy</a></li>
+          <li><a href="#studio">About</a></li>
+        </ul>
+      </div>
 
-    // 3. Deep-Dive Live Gameplay Canvas
-    const pcv = document.getElementById('playCanvas');
-    const pctx = pcv.getContext('2d');
-    let pState = { x: 150, y: 360, vx: 0, vy: 0, on: 0, ch: 0, t: 0, pops: [], trail: [] };
-    const demoPlats = [
-      { x: 20, y: 376, w: 260, top: '#7bd389', body: '#6b4f3a' },
-      { x: 165, y: 274, w: 105, top: '#e0fbff', body: '#7fd6ee' },
-      { x: 35, y: 182, w: 110, top: '#4cc9f0', body: '#1d6fa5', label: '⚑ CHECKPOINT' },
-      { x: 155, y: 92, w: 112, top: '#ffd115', body: '#c8941a', flag: true }
-    ];
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="/privacy-policy">Privacy Policy</a></li>
+          <li><a href="/terms">Terms of Service</a></li>
+          <li><a href="/app-ads.txt">app-ads.txt</a></li>
+        </ul>
+      </div>
 
-    let animT = 0, prevN = performance.now();
-    function renderAllCanvases(now) {
-      const dt = Math.min(0.033, (now - prevN) / 1000);
-      prevN = now;
-      animT += dt;
+      <div class="footer-col footer-contact">
+        <h4>Contact</h4>
+        <!-- REPLACE [INSERT_MY_DEVELOPER_EMAIL] with your developer support email. -->
+        <p>Developer support:<br /><span class="email">[INSERT_MY_DEVELOPER_EMAIL]</span></p>
+        <p>Amazon Appstore · AppLovin MAX</p>
+      </div>
+    </div>
 
-      // Background Color Lights
-      const bgGrad = lctx.createLinearGradient(0, 0, 0, LH);
-      bgGrad.addColorStop(0, '#140f36');
-      bgGrad.addColorStop(0.55, '#1d164e');
-      bgGrad.addColorStop(1, '#0d0924');
-      lctx.fillStyle = bgGrad;
-      lctx.fillRect(0, 0, LW, LH);
-
-      for (const m of lightMotes) {
-        m.x = (m.x + m.vx * dt + 1) % 1;
-        m.y = (m.y + m.vy * dt + 1) % 1;
-        const px = m.x * LW, py = m.y * LH;
-        const pulse = 0.35 + 0.65 * Math.abs(Math.sin(animT * 2 + m.ph));
-        lctx.save();
-        lctx.globalAlpha = pulse * 0.85;
-        const rg = lctx.createRadialGradient(px, py, 0, px, py, m.r * 5);
-        rg.addColorStop(0, m.col);
-        rg.addColorStop(1, 'rgba(0,0,0,0)');
-        lctx.fillStyle = rg;
-        lctx.beginPath();
-        lctx.arc(px, py, m.r * 5, 0, Math.PI * 2);
-        lctx.fill();
-        lctx.fillStyle = '#fff';
-        lctx.beginPath();
-        lctx.arc(px, py, m.r * 0.42, 0, Math.PI * 2);
-        lctx.fill();
-        lctx.restore();
-      }
-
-      // Hero Menu Canvas (280x360)
-      const mg = mctx.createLinearGradient(0, 0, 0, 360);
-      mg.addColorStop(0, '#2b1b6e');
-      mg.addColorStop(1, '#6a4cc7');
-      mctx.fillStyle = mg;
-      mctx.fillRect(0, 0, 280, 360);
-
-      for (let i = 0; i < 24; i++) {
-        mctx.globalAlpha = 0.25 + 0.65 * Math.abs(Math.sin(animT * 2.5 + i));
-        mctx.fillStyle = ['#fff', '#66e2fb', '#ffd115', '#ff7ae0'][i % 4];
-        mctx.fillRect((i * 73) % 280, (i * 119) % 240, 2.5, 2.5);
-      }
-      mctx.globalAlpha = 1;
-
-      mctx.fillStyle = '#3b2a8c';
-      mctx.beginPath();
-      mctx.moveTo(0, 360); mctx.lineTo(0, 270); mctx.lineTo(75, 205); mctx.lineTo(145, 260); mctx.lineTo(220, 185); mctx.lineTo(280, 240); mctx.lineTo(280, 360);
-      mctx.fill();
-
-      // Bounce Froggy on Menu Canvas
-      const b = Math.abs(Math.sin(animT * 3));
-      const fx = 140, fy = 188 - b * 20;
-      const fCol = SUITS[suitIdx][1] || (FROGS[frogIdx][1] === 'rainbow' ? `hsl(${(animT * 90) % 360 | 0},85%,60%)` : FROGS[frogIdx][1]);
-
-      if (suitIdx > 0) {
-        const aura = mctx.createRadialGradient(fx, fy, 10, fx, fy, 64);
-        aura.addColorStop(0, SUITS[suitIdx][1]);
-        aura.addColorStop(1, 'rgba(0,0,0,0)');
-        mctx.globalAlpha = 0.55;
-        mctx.fillStyle = aura;
-        mctx.beginPath();
-        mctx.arc(fx, fy, 64, 0, Math.PI * 2);
-        mctx.fill();
-        mctx.globalAlpha = 1;
-      }
-
-      mctx.fillStyle = 'rgba(0,0,0,0.28)';
-      mctx.beginPath();
-      mctx.ellipse(fx, 224, 34 * (1 - b * 0.22), 7, 0, 0, Math.PI * 2);
-      mctx.fill();
-
-      mctx.fillStyle = fCol;
-      mctx.strokeStyle = '#161038';
-      mctx.lineWidth = 3.5;
-      mctx.beginPath();
-      mctx.ellipse(fx, fy, 36 * (1 + 0.1 * (1 - b)), 30 * (1 - 0.1 * (1 - b) + 0.12 * b), 0, 0, Math.PI * 2);
-      mctx.fill();
-      mctx.stroke();
-
-      for (const ox of [-15, 15]) {
-        mctx.fillStyle = '#fff';
-        mctx.beginPath();
-        mctx.arc(fx + ox, fy - 20, 11, 0, Math.PI * 2);
-        mctx.fill();
-        mctx.stroke();
-        mctx.fillStyle = '#14532d';
-        mctx.beginPath();
-        mctx.arc(fx + ox + Math.sin(animT * 1.5) * 2.5, fy - 20, 5, 0, Math.PI * 2);
-        mctx.fill();
-      }
-      mctx.strokeStyle = '#14532d';
-      mctx.lineWidth = 2.5;
-      mctx.beginPath();
-      mctx.arc(fx, fy + 2, 11, 0.2, Math.PI - 0.2);
-      mctx.stroke();
-
-      if (hatIdx > 0) {
-        mctx.font = '32px serif';
-        mctx.textAlign = 'center';
-        mctx.fillText(HATS[hatIdx][1], fx, fy - 34);
-      }
-
-      mctx.fillStyle = '#4ade80';
-      mctx.strokeStyle = '#161038';
-      mctx.lineWidth = 3;
-      mctx.beginPath();
-      mctx.roundRect(56, 272, 168, 42, 12);
-      mctx.fill();
-      mctx.stroke();
-      mctx.font = '900 16px system-ui, sans-serif';
-      mctx.fillStyle = '#161038';
-      mctx.textAlign = 'center';
-      mctx.fillText('▶ PLAY LEVEL 1', 140, 298);
-
-      // Deep Dive Gameplay Canvas (300x440)
-      pState.t += dt;
-      const cycle = pState.t % 4.5;
-      const pg = pctx.createLinearGradient(0, 0, 0, 440);
-      pg.addColorStop(0, '#2a6fd6');
-      pg.addColorStop(1, '#9be0ff');
-      pctx.fillStyle = pg;
-      pctx.fillRect(0, 0, 300, 440);
-
-      for (const pl of demoPlats) {
-        pctx.fillStyle = pl.body;
-        pctx.strokeStyle = '#161038';
-        pctx.lineWidth = 2.5;
-        pctx.beginPath();
-        pctx.roundRect(pl.x, pl.y, pl.w, 16, 5);
-        pctx.fill();
-        pctx.stroke();
-        pctx.fillStyle = pl.top;
-        pctx.fillRect(pl.x + 2, pl.y + 1, pl.w - 4, 5);
-        if (pl.label) {
-          pctx.font = '800 9px system-ui, sans-serif';
-          pctx.fillStyle = '#fff';
-          pctx.textAlign = 'center';
-          pctx.fillText(pl.label, pl.x + pl.w / 2, pl.y + 12);
-        }
-        if (pl.flag) {
-          pctx.strokeStyle = '#fff';
-          pctx.lineWidth = 2.5;
-          pctx.beginPath();
-          pctx.moveTo(pl.x + pl.w / 2, pl.y);
-          pctx.lineTo(pl.x + pl.w / 2, pl.y - 42);
-          pctx.stroke();
-          pctx.fillStyle = '#ff4d6d';
-          pctx.beginPath();
-          pctx.moveTo(pl.x + pl.w / 2, pl.y - 42);
-          pctx.lineTo(pl.x + pl.w / 2 + 24, pl.y - 34 + Math.sin(animT * 6) * 2);
-          pctx.lineTo(pl.x + pl.w / 2, pl.y - 26);
-          pctx.fill();
-        }
-      }
-
-      // Coins & Diamond spinning
-      for (const [cx, cy, g] of [[180, 315, 0], [115, 225, 0], [150, 128, 1]]) {
-        if (g) {
-          pctx.fillStyle = '#66e2fb';
-          pctx.strokeStyle = '#0b6e99';
-          pctx.lineWidth = 2;
-          pctx.beginPath();
-          pctx.moveTo(cx, cy - 9); pctx.lineTo(cx + 7, cy); pctx.lineTo(cx, cy + 9); pctx.lineTo(cx - 7, cy);
-          pctx.closePath();
-          pctx.fill();
-          pctx.stroke();
-        } else {
-          pctx.fillStyle = '#ffd115';
-          pctx.strokeStyle = '#b8860b';
-          pctx.lineWidth = 2;
-          pctx.beginPath();
-          pctx.ellipse(cx, cy, 6 * Math.max(0.25, Math.abs(Math.cos(animT * 4 + cx))), 7, 0, 0, Math.PI * 2);
-          pctx.fill();
-          pctx.stroke();
-        }
-      }
-
-      // Animated Jump Path Frog in Gameplay Canvas
-      let gx = 150, gy = 364, ch = 0;
-      if (cycle < 1.1) {
-        ch = cycle / 1.1;
-        gx = 150;
-        gy = 364;
-        // Aim trajectory dots
-        pctx.fillStyle = '#fff';
-        for (let i = 1; i <= 14; i++) {
-          const tt = i * 0.04;
-          pctx.globalAlpha = 1 - i / 16;
-          pctx.beginPath();
-          pctx.arc(gx + 65 * tt, gy - (460 * tt - 480 * tt * tt), 2.5, 0, Math.PI * 2);
-          pctx.fill();
-        }
-        pctx.globalAlpha = 1;
-      } else if (cycle < 2.2) {
-        const u = (cycle - 1.1) / 1.1;
-        gx = 150 + 68 * u;
-        gy = 364 - 102 * u - Math.sin(u * Math.PI) * 58;
-        pState.trail.push({ x: gx, y: gy, l: 0.35 });
-      } else if (cycle < 3.3) {
-        const u = (cycle - 2.2) / 1.1;
-        gx = 218 - 126 * u;
-        gy = 262 - 92 * u - Math.sin(u * Math.PI) * 55;
-        pState.trail.push({ x: gx, y: gy, l: 0.35 });
-      } else {
-        const u = (cycle - 3.3) / 1.2;
-        gx = 92 + 118 * Math.min(1, u * 1.15);
-        gy = 170 - 90 * Math.min(1, u * 1.15) - Math.sin(Math.min(1, u * 1.15) * Math.PI) * 52;
-        pState.trail.push({ x: gx, y: gy, l: 0.35 });
-      }
-
-      for (const tr of pState.trail) {
-        tr.l -= dt;
-        if (tr.l > 0) {
-          pctx.globalAlpha = tr.l / 0.35 * 0.7;
-          pctx.fillStyle = '#ff6a1a';
-          pctx.beginPath();
-          pctx.arc(tr.x, tr.y, 11 * (tr.l / 0.35), 0, Math.PI * 2);
-          pctx.fill();
-        }
-      }
-      pState.trail = pState.trail.filter(tr => tr.l > 0);
-      pctx.globalAlpha = 1;
-
-      pctx.fillStyle = '#4ade80';
-      pctx.strokeStyle = '#161038';
-      pctx.lineWidth = 2.5;
-      pctx.beginPath();
-      pctx.ellipse(gx, gy, 13 * (1 + ch * 0.3), 11 * (1 - ch * 0.35), 0, 0, Math.PI * 2);
-      pctx.fill();
-      pctx.stroke();
-      pctx.fillStyle = '#fff';
-      pctx.beginPath();
-      pctx.arc(gx - 4, gy - 6, 3.5, 0, Math.PI * 2);
-      pctx.arc(gx + 5, gy - 6, 3.5, 0, Math.PI * 2);
-      pctx.fill();
-
-      requestAnimationFrame(renderAllCanvases);
-    }
-    requestAnimationFrame(renderAllCanvases);
-
-    // GSAP Scroll & Entrance Animations (from template)
-    if (window.gsap && window.ScrollTrigger) {
-      gsap.registerPlugin(ScrollTrigger);
-
-      gsap.from("#hero-content h1", { scale: 0.85, opacity: 0, duration: 1, ease: "elastic.out(1, 0.5)" });
-      gsap.from(".floating", { y: 60, opacity: 0, duration: 0.9, delay: 0.2, ease: "power3.out" });
-
-      // Animated Counters
-      document.querySelectorAll('.count-up').forEach(el => {
-        const target = Number(el.dataset.target || 0);
-        const obj = { val: 0 };
-        gsap.to(obj, {
-          val: target,
-          duration: 1.4,
-          delay: 0.3,
-          ease: "power2.out",
-          onUpdate: () => { el.textContent = Math.round(obj.val); }
-        });
-      });
-
-      // SVG Jump Line
-      const heroPath = document.getElementById("hero-path");
-      const pathLen = heroPath.getTotalLength();
-      gsap.set(heroPath, { strokeDasharray: pathLen, strokeDashoffset: pathLen });
-      gsap.to(heroPath, {
-        strokeDashoffset: 0,
-        ease: "none",
-        scrollTrigger: { trigger: "#hero-content", start: "top top", end: "bottom top", scrub: true }
-      });
-
-      // Height Meter
-      const heightFill = document.getElementById("height-fill");
-      const heightText = document.getElementById("height-text");
-      ScrollTrigger.create({
-        start: 'top top',
-        end: 'bottom bottom',
-        onUpdate: (self) => {
-          heightFill.style.height = `${self.progress * 100}%`;
-          heightText.textContent = `${Math.floor(self.progress * 1000)} m`;
-        }
-      });
-
-      // Reveal Texts
-      document.querySelectorAll(".reveal-text").forEach((el) => {
-        gsap.from(el, {
-          y: 45, opacity: 0, duration: 0.85, ease: "back.out(1.7)",
-          scrollTrigger: { trigger: el, start: "top 86%", toggleActions: "play none none reverse" }
-        });
-      });
-
-      // Deep Dive Step Reveals (always visible, never stuck hidden)
-      gsap.utils.toArray("#dd-1, #dd-2, #dd-3").forEach((step, idx) => {
-        gsap.from(step, {
-          y: 28,
-          opacity: 0,
-          duration: 0.65,
-          delay: idx * 0.08,
-          ease: "power2.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: step,
-            start: "top 88%",
-            toggleActions: "play none none none"
-          }
-        });
-      });
-
-      // 3D Tilt
-      const tiltWrap = document.querySelector('.tilt-container');
-      const tiltCard = document.querySelector('.tilt-card');
-      if (window.innerWidth > 768 && tiltWrap && tiltCard) {
-        tiltWrap.addEventListener('mousemove', (e) => {
-          const r = tiltWrap.getBoundingClientRect();
-          const rx = (((e.clientY - r.top) - r.height / 2) / (r.height / 2)) * -14;
-          const ry = (((e.clientX - r.left) - r.width / 2) / (r.width / 2)) * 14;
-          tiltCard.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale(1.04)`;
-        });
-        tiltWrap.addEventListener('mouseleave', () => {
-          tiltCard.style.transform = 'rotateX(0) rotateY(0) scale(1)';
-        });
-      }
-
-      // Horizontal Scroll
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 768px)", () => {
-        const cont = document.querySelector(".portfolio-container");
-        gsap.to(cont, {
-          x: () => -(cont.scrollWidth - window.innerWidth),
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#portfolio",
-            start: "top top",
-            end: () => "+=" + (cont.scrollWidth - window.innerWidth),
-            pin: true,
-            scrub: 1.3,
-            anticipatePin: 1,
-            invalidateOnRefresh: true
-          }
-        });
-      });
-
-      // Rank Cards Bounce In
-      gsap.from(".rank-card", {
-        y: 100, opacity: 0, duration: 0.75, stagger: 0.1, ease: "back.out(2)",
-        scrollTrigger: { trigger: "#ranksGrid", start: "top 82%" }
-      });
-    }
-  </script>
+    <div class="container footer-bottom">
+      <span>© 2026 Somatium. All rights reserved.</span>
+      <span class="links">
+        <a href="/privacy-policy">Privacy Policy</a>
+        <a href="/terms">Terms of Service</a>
+      </span>
+    </div>
+  </footer>
 </body>
 </html>
