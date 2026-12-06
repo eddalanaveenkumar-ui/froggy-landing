@@ -171,15 +171,26 @@
 
         <div class="game-showcase">
           <div class="game-media" data-reveal>
-            <div class="game-icon" aria-hidden="true">
-              <svg viewBox="0 0 32 32" focusable="false">
-                <circle cx="11" cy="12" r="6" fill="#fffdf6" />
-                <circle cx="21" cy="12" r="6" fill="#fffdf6" />
-                <circle cx="11" cy="12" r="2.4" fill="#13211a" />
-                <circle cx="21" cy="12" r="2.4" fill="#13211a" />
-                <ellipse cx="16" cy="21" rx="10" ry="7.5" fill="#fffdf6" />
-                <path d="M11 22c1.6 1.4 3.2 2 5 2s3.4-.6 5-2" fill="none" stroke="#13211a" stroke-width="1.6" stroke-linecap="round" />
-              </svg>
+            <!-- ============================================================
+                 Official trailer — hosted on Streamable.
+                 To self-host instead, replace the iframe with:
+                 <video controls preload="metadata" poster="/media/froggy-trailer-poster.jpg">
+                   <source src="/media/froggy-trailer.mp4" type="video/mp4" />
+                 </video>
+                 ============================================================ -->
+            <div class="trailer">
+              <div class="trailer-frame">
+                <iframe
+                  src="https://streamable.com/e/5b8ztp"
+                  title="Froggy Summit — official trailer"
+                  width="100%" height="100%"
+                  frameborder="0" scrolling="no"
+                  allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
+                  allowfullscreen
+                  loading="lazy"
+                  referrerpolicy="strict-origin-when-cross-origin"></iframe>
+              </div>
+              <p class="trailer-caption"><span class="play-dot" aria-hidden="true"></span> Official trailer · Froggy Summit</p>
             </div>
 
             <!-- Screenshot gallery: swap each panel for a final capture and update the caption. -->
@@ -204,7 +215,19 @@
           </div>
 
           <div class="game-info" data-reveal style="--d:120ms">
-            <h3>Charge. Aim. Stick.</h3>
+            <div class="game-info-head">
+              <div class="game-icon" aria-hidden="true">
+                <svg viewBox="0 0 32 32" focusable="false">
+                  <circle cx="11" cy="12" r="6" fill="#fffdf6" />
+                  <circle cx="21" cy="12" r="6" fill="#fffdf6" />
+                  <circle cx="11" cy="12" r="2.4" fill="#13211a" />
+                  <circle cx="21" cy="12" r="2.4" fill="#13211a" />
+                  <ellipse cx="16" cy="21" rx="10" ry="7.5" fill="#fffdf6" />
+                  <path d="M11 22c1.6 1.4 3.2 2 5 2s3.4-.6 5-2" fill="none" stroke="#13211a" stroke-width="1.6" stroke-linecap="round" />
+                </svg>
+              </div>
+              <h3>Charge. Aim. Stick.</h3>
+            </div>
             <ul class="feature-list">
               <li><strong>Precision physics</strong> — timed jumps, mid-air control and sticky landings.</li>
               <li><strong>Gear &amp; trails</strong> — 16 frogs, 15 hats, 9 suits and elemental trails.</li>

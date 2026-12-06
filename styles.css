@@ -394,6 +394,62 @@ p { margin: 0 0 1rem; }
 }
 .game-icon svg { width: 100%; height: 100%; }
 
+/* trailer */
+.trailer { margin-bottom: 1.7rem; }
+.trailer-frame {
+  position: relative;
+  border: var(--line);
+  border-radius: 18px;
+  background: var(--ink);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  transform: rotate(-0.6deg);
+}
+.trailer-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #000;
+}
+.trailer-caption {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-hand);
+  font-size: 1.02rem;
+  color: var(--ink-soft);
+  margin: 0.7rem 0 0;
+}
+.trailer-caption .play-dot {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--coral);
+}
+
+/* app icon + title row */
+.game-info-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+.game-info-head .game-icon {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 0;
+  padding: 9px;
+  border-radius: 15px;
+  flex: 0 0 auto;
+}
+.game-info-head h3 { margin: 0; }
+
 .gallery {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
