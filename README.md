@@ -16,7 +16,9 @@ Extension-less routes are handled by the rewrites in `vercel.json`.
 
 ## Setup
 
-Static site — no build step. `styles.css` is shared by all pages.
+Static site — no build step. `styles.css` holds the shared design system and
+`script.js` provides progressive-enhancement only (mobile nav, scroll reveals,
+animated counters, card glow). The site is fully usable with JavaScript disabled.
 
 ## Placeholders to replace before publishing
 
