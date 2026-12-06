@@ -770,7 +770,7 @@ p { margin: 0 0 1rem; }
 .prose td { color: var(--muted); }
 
 /* ---------------- Reveal animations ---------------- */
-[data-reveal] {
+.js [data-reveal] {
   opacity: 0;
   transform: translateY(26px);
   transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
@@ -778,7 +778,7 @@ p { margin: 0 0 1rem; }
   transition-delay: var(--d, 0ms);
   will-change: opacity, transform;
 }
-[data-reveal].is-visible { opacity: 1; transform: none; }
+.js [data-reveal].is-visible { opacity: 1; transform: none; }
 
 .skip-link {
   position: absolute; left: -9999px; top: 0;
@@ -841,6 +841,6 @@ p { margin: 0 0 1rem; }
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
-  [data-reveal] { opacity: 1; transform: none; }
+  .js [data-reveal] { opacity: 1; transform: none; }
   .marquee-track { animation: none; }
 }
