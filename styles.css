@@ -123,6 +123,19 @@ p { margin: 0 0 1rem; }
 .btn-sun { background: var(--yellow); }
 .btn-sun:hover { background: #ffd25a; }
 
+/* Direct APK download button */
+.btn-download { padding-left: 1.15rem; }
+.btn-download svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .btn-store {
   background: #1c2733;
   color: #fff;
@@ -607,6 +620,97 @@ p { margin: 0 0 1rem; }
 .studio-card p { color: var(--ink-soft); margin: 0; font-size: 0.95rem; }
 .studio-card .btn { justify-self: start; }
 
+/* ---------------- Download / APK ---------------- */
+.download-section { scroll-margin-top: 84px; }
+.download-panel {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 2rem;
+  align-items: center;
+  background: var(--card);
+  border: var(--line);
+  border-radius: 22px;
+  padding: 2.25rem;
+  box-shadow: var(--shadow);
+}
+.download-copy h2 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); font-weight: 800; margin-bottom: 0.5rem; }
+.download-copy .lede { margin-bottom: 1.4rem; }
+.download-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; margin-bottom: 0.9rem; }
+.download-actions .btn-download { font-size: 1.05rem; padding: 1rem 1.6rem; }
+
+.download-facts {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 0;
+  margin: 0 0 0.9rem;
+}
+.download-facts li {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 0.35rem 0.75rem;
+  border: var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+}
+
+/* "APK" stamp badge on the panel */
+.apk-stamp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+}
+.apk-stamp-badge {
+  display: grid;
+  place-items: center;
+  gap: 0.15rem;
+  width: 170px;
+  height: 170px;
+  border: var(--line);
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #fff6d6, var(--yellow) 70%);
+  box-shadow: var(--shadow);
+  transform: rotate(-6deg);
+  text-align: center;
+  padding: 1rem;
+}
+.apk-stamp-badge strong {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.apk-stamp-badge span {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.apk-stamp-badge svg {
+  width: 34px;
+  height: 34px;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-bottom: 0.15rem;
+}
+.apk-stamp-note {
+  position: absolute;
+  bottom: 0.25rem;
+  font-family: var(--font-hand);
+  font-size: 1.05rem;
+  color: var(--green-dark);
+  transform: rotate(-3deg);
+}
+
 /* ---------------- CTA band ---------------- */
 .cta-band {
   position: relative;
@@ -712,6 +816,8 @@ p { margin: 0 0 1rem; }
   .hero-grid { grid-template-columns: 1fr; gap: 2.25rem; }
   .hero { padding-top: 48px; }
   .game-showcase, .studio-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .download-panel { grid-template-columns: 1fr; gap: 1.5rem; }
+  .apk-stamp { min-height: 0; padding: 1rem 0 1.5rem; }
   .card-grid { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 1.75rem; }
   .spin-badge { right: 0; }
@@ -747,8 +853,10 @@ p { margin: 0 0 1rem; }
   .gallery { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; }
   .footer-bottom { flex-direction: column; align-items: flex-start; }
-  .hero-actions .btn, .store-actions .btn { width: 100%; }
-  .hero-actions, .store-actions { flex-direction: column; }
+  .hero-actions .btn, .store-actions .btn, .download-actions .btn { width: 100%; }
+  .hero-actions, .store-actions, .download-actions { flex-direction: column; }
+  .download-actions { align-items: stretch; }
+  .download-panel { padding: 1.5rem 1.25rem; }
   .scene-card { transform: none; }
 }
 
