@@ -7,7 +7,7 @@ Served at [somatium.cc.cd](https://somatium.cc.cd/) and deployed on Vercel.
 
 | Route | File | Purpose |
 | --- | --- | --- |
-| `/` | `index.html` | Studio landing page with the featured game **Froggy** (trailer, APKPure + itch.io, web preview) |
+| `/` | `index.html` | Studio landing page with the featured game **Froggy** (trailer, direct APK download, APKPure + itch.io, web preview) |
 | `/privacy-policy` · `/privacy-policy.html` | `privacy-policy.html` | Privacy Policy (AppLovin MAX, COPPA, opt-outs) |
 | `/terms` · `/terms.html` | `terms.html` | Terms of Service |
 | `/app-ads.txt` | `app-ads.txt` | AppLovin MAX / mediated network ads.txt (served as `text/plain`) |
